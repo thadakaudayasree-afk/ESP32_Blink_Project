@@ -1,164 +1,146 @@
-# ESP32 LED Blink Project
+ESP32 Blink Project – Two LEDs with Push Button Control
 
-![ESP32](https://img.shields.io/badge/Microcontroller-ESP32-blue)
-![Language](https://img.shields.io/badge/Language-Embedded%20C%2FC%2B%2B-green)
-![Simulator](https://img.shields.io/badge/Simulator-Wokwi-orange)
-![Level](https://img.shields.io/badge/Level-Beginner-brightgreen)
+1. Project Overview
 
-## 1. Project Overview
+This project demonstrates the interfacing and control of two LEDs using an ESP32 microcontroller and a push button. The two LEDs blink alternately when the push button is pressed. Pressing the button again stops the blinking.
 
-The ESP32 LED Blink Project is a basic embedded systems project developed using the ESP32 microcontroller and Arduino framework.
+The project is developed using the Arduino framework and tested through the Wokwi online simulator.
 
-This project demonstrates how to configure a GPIO pin as a digital output and control an LED by turning it ON and OFF at regular time intervals.
+2. Objectives
 
-The project is developed and tested using the Wokwi online simulator.
+- To understand ESP32 GPIO pin configuration.
+- To interface two LEDs with an ESP32.
+- To understand push button interfacing.
+- To control LED operation using a push button.
+- To implement alternating LED blinking.
+- To understand digital input and output operations.
 
-## 2. Project Objectives
+3. Hardware Requirements
 
-- Understand the basics of the ESP32 microcontroller.
-- Learn GPIO pin configuration.
-- Understand digital input and output operations.
-- Control an LED using programming.
-- Learn the working of setup() and loop() functions.
-- Understand basic Embedded C/C++ programming.
-- Gain practical experience with microcontroller simulation.
+- ESP32 DevKit board
+- 2 LEDs
+- 2 × 220Ω resistors
+- 1 push button
 
-## 3. Hardware and Software Requirements
-
-### Hardware Requirements
-
-- ESP32 DevKit V1
-- Built-in LED (GPIO 2)
-
-### Software Requirements
+4. Software Requirements
 
 - Visual Studio Code
-- Wokwi Online Simulator
-- Arduino Framework
+- Wokwi ESP32 Simulator
+- Arduino framework
 - Git
 - GitHub
 
-## 4. Circuit Connections
+5. Circuit Connections
 
-The built-in LED of the ESP32 board is controlled using GPIO 2.
+Component| ESP32 Pin
+LED 1 (positive)| GPIO 19
+LED 2 (positive)| GPIO 21
+Push button| GPIO 4
+LED 1 negative| GND through resistor
+LED 2 negative| GND through resistor
+Push button other side| GND
 
-| ESP32 Pin | Connection |
-|---|---|
-| GPIO 2 | Built-in LED |
+Each LED is connected with a 220Ω current-limiting resistor.
 
-No external LED or resistor is required when using the board's built-in LED.
+6. Working Principle
 
-## 5. Working Principle
+Initially, both LEDs remain OFF.
 
-The ESP32 controls the LED through its GPIO pin.
+When the push button is pressed for the first time, the ESP32 starts the alternating blinking operation.
 
-The operation takes place as follows:
+- LED 1 turns ON and LED 2 turns OFF.
+- After one second, LED 1 turns OFF and LED 2 turns ON.
+- This process repeats continuously.
 
-1. The ESP32 starts executing the program.
-2. The setup() function configures GPIO 2 as an OUTPUT pin.
-3. The digitalWrite() function sends a HIGH signal to turn ON the LED.
-4. The delay() function pauses execution for 1000 milliseconds.
-5. A LOW signal is sent to turn OFF the LED.
-6. The program waits another 1000 milliseconds.
-7. The loop() function repeats these operations continuously.
+When the push button is pressed again, the blinking operation stops and both LEDs turn OFF.
 
-## 6. Source Code
+7. Source Code
 
-```cpp
-#define LED_PIN 2
+#define LED1 19
+#define LED2 21
+#define BUTTON 4
+
+bool blinking = false;
+bool lastButtonState = HIGH;
+bool ledState = false;
+
+unsigned long previousMillis = 0;
+const long interval = 1000;
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT);
+  pinMode(LED1, OUTPUT);
+  pinMode(LED2, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
 }
 
 void loop() {
-  digitalWrite(LED_PIN, HIGH);
-  delay(1000);
+  bool buttonState = digitalRead(BUTTON);
 
-  digitalWrite(LED_PIN, LOW);
-  delay(1000);
+  if (buttonState == LOW && lastButtonState == HIGH) {
+    delay(50);
+
+    if (digitalRead(BUTTON) == LOW) {
+      blinking = !blinking;
+      previousMillis = millis();
+      ledState = false;
+    }
+  }
+
+  lastButtonState = buttonState;
+
+  if (blinking) {
+    if (millis() - previousMillis >= interval) {
+      previousMillis = millis();
+      ledState = !ledState;
+
+      digitalWrite(LED1, ledState ? HIGH : LOW);
+      digitalWrite(LED2, ledState ? LOW : HIGH);
+    }
+  } else {
+    digitalWrite(LED1, LOW);
+    digitalWrite(LED2, LOW);
+  }
 }
-```
 
-## 7. Code Explanation
+8. Code Explanation
 
-- **#define LED_PIN 2:** Defines GPIO 2 as the LED pin.
-- **setup():** Executes only once when the ESP32 starts.
-- **pinMode():** Configures GPIO 2 as an output.
-- **loop():** Executes repeatedly.
-- **digitalWrite(HIGH):** Turns ON the LED.
-- **digitalWrite(LOW):** Turns OFF the LED.
-- **delay(1000):** Creates a delay of one second.
+- "#define": Defines GPIO pin numbers for both LEDs and the push button.
+- "pinMode()": Configures LEDs as outputs and the button as an input.
+- "INPUT_PULLUP": Enables the internal pull-up resistor for the button.
+- "digitalRead()": Reads the push button state.
+- "digitalWrite()": Controls the ON and OFF states of the LEDs.
+- "delay(50)": Helps reduce button bouncing.
+- "millis()": Tracks elapsed time without blocking the main loop.
+- "blinking": Controls whether the alternating blinking operation is enabled.
+- "ledState": Determines which LED is ON.
 
-## 8. Wokwi Simulation
+9. Wokwi Simulation and Testing
 
-This project is developed and tested using the Wokwi ESP32 online simulator.
+The project was simulated and tested successfully using the Wokwi ESP32 simulator.
 
-### Run the Simulation
+Simulation Link: [https://wokwi.com/projects/484157094869167105]
 
-[![Run Simulation](https://img.shields.io/badge/Run%20Simulation-Wokwi-blue?style=for-the-badge)](YOUR_ACTUAL_WOKWI_LINK)
+Testing Steps:
 
-**Simulation Link:** [Open ESP32 LED Blink Project](https://wokwi.com/projects/484157094869167105)
+1. Start the Wokwi simulation.
+2. Initially, both LEDs remain OFF.
+3. Press the push button.
+4. Observe the two LEDs blinking alternately.
+5. Press the push button again.
+6. Verify that both LEDs turn OFF.
 
-### Simulation Behaviour
+10. Expected Output and Applications
 
-- LED ON for 1 second.
-- LED OFF for 1 second.
-- Repeats continuously.
+Expected Output
 
-## 9. Expected Output
+- Initially, both LEDs are OFF.
+- On the first button press, two LEDs blink alternately.
+- On the second button press, both LEDs stop blinking and remain OFF.
 
-The LED continuously blinks at a one-second ON and one-second OFF interval.
+Applications
 
-This demonstrates successful GPIO configuration and digital output control using the ESP32 microcontroller.
-
-## 10. Applications
-
-- Learning basic microcontroller programming.
-- Understanding GPIO operations.
-- Testing digital output functionality.
-- Introduction to embedded systems development.
-
-## 11. Learning Outcomes
-
-After completing this project, I learned:
-
-- Basic ESP32 microcontroller operation.
-- GPIO configuration and digital output control.
-- LED interfacing concepts.
-- Embedded C/C++ programming fundamentals.
-- Using the Wokwi simulator for embedded project development.
-- Managing project files using Git and GitHub.
-
-## 12. Future Improvements
-
-- Control multiple LEDs using different GPIO pins.
-- Change LED blinking intervals.
-- Implement LED control using push buttons.
-- Explore ESP32 Wi-Fi-based LED control.
-
-## 13. Tools and Technologies
-
-| Technology | Purpose |
-|---|---|
-| ESP32 | Microcontroller |
-| Embedded C/C++ | Programming |
-| Arduino Framework | Development framework |
-| Wokwi | Online simulation |
-| VS Code | Code editing |
-| Git | Version control |
-| GitHub | Project hosting |
-
-## 14. Author
-
-**Project:** ESP32 LED Blink
-
-**Domain:** Embedded Systems
-
-**Microcontroller:** ESP32 DevKit V1
-
-**Project Level:** Beginner
-
----
-
-*This project is part of my Embedded Systems learning journey.*
+- Basic embedded system learning.
+- GPIO input and output control.
+- LED indication systems.
+- Push-button controlled electronic devices.
+- Understanding microcontroller-based automation.
